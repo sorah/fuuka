@@ -127,42 +127,44 @@ export default function Home() {
         detailOpen={selectedUser !== null}
         onInitialFit={() => setFramed(true)}
       />
-      <div className="fuuka-panes">
-        <ControlPane
-          users={users}
-          config={config}
-          wakeLock={wakeLock}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          onToggleHidden={toggleHidden}
-          onSelectAll={() => updateConfig({ hidden: [] })}
-          onUnselectAll={() => updateConfig({ hidden: users.map((u) => u.userid) })}
-          onToggleSolo={toggleSolo}
-          onClearSolo={() => updateConfig({ solo: [] })}
-          onToggleTracking={() =>
-            updateConfig((prev) => ({ tracking: !prev.tracking }))
-          }
-          onSetSoloMode={(soloMode) => updateConfig({ soloMode })}
-        />
-        {selectedUser && (
-          <DetailPane
-            user={selectedUser}
-            soloed={config.solo.includes(selectedUser.userid)}
-            historyOpen={historyOpen}
-            onToggleHistory={() => setHistoryOpen((open) => !open)}
-            historyPoints={trackPoints}
-            historyLoading={history.isLoading}
-            rangeMs={rangeMs}
-            onRangeChange={setRangeMs}
-            onClose={() => setSelectedId(null)}
-            onHide={(userid) => {
-              toggleHidden(userid);
-              setSelectedId(null);
-            }}
+      {config.controls && (
+        <div className="fuuka-panes">
+          <ControlPane
+            users={users}
+            config={config}
+            wakeLock={wakeLock}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onToggleHidden={toggleHidden}
+            onSelectAll={() => updateConfig({ hidden: [] })}
+            onUnselectAll={() => updateConfig({ hidden: users.map((u) => u.userid) })}
             onToggleSolo={toggleSolo}
+            onClearSolo={() => updateConfig({ solo: [] })}
+            onToggleTracking={() =>
+              updateConfig((prev) => ({ tracking: !prev.tracking }))
+            }
+            onSetSoloMode={(soloMode) => updateConfig({ soloMode })}
           />
-        )}
-      </div>
+          {selectedUser && (
+            <DetailPane
+              user={selectedUser}
+              soloed={config.solo.includes(selectedUser.userid)}
+              historyOpen={historyOpen}
+              onToggleHistory={() => setHistoryOpen((open) => !open)}
+              historyPoints={trackPoints}
+              historyLoading={history.isLoading}
+              rangeMs={rangeMs}
+              onRangeChange={setRangeMs}
+              onClose={() => setSelectedId(null)}
+              onHide={(userid) => {
+                toggleHidden(userid);
+                setSelectedId(null);
+              }}
+              onToggleSolo={toggleSolo}
+            />
+          )}
+        </div>
+      )}
       {!locationsError && !framed && (!locations || users.length > 0) && (
         <div className="fuuka-loading" role="status">
           <span className="fuuka-spinner" aria-hidden="true" /> Loading locations…

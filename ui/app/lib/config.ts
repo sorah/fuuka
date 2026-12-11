@@ -7,6 +7,8 @@ export type ViewConfig = {
   solo: string[];
   tracking: boolean;
   soloMode: SoloMode;
+  // false hides the panes, for embedding (e.g. as an OBS source).
+  controls: boolean;
 };
 
 export const DEFAULT_CONFIG: ViewConfig = {
@@ -14,6 +16,7 @@ export const DEFAULT_CONFIG: ViewConfig = {
   solo: [],
   tracking: true,
   soloMode: "gray",
+  controls: true,
 };
 
 function splitList(value: string | null): string[] {
@@ -30,6 +33,7 @@ export function parseConfig(search: string): ViewConfig {
     solo: splitList(params.get("solo")),
     tracking: track === null ? DEFAULT_CONFIG.tracking : track === "1",
     soloMode,
+    controls: params.get("control") !== "off",
   };
 }
 
@@ -44,6 +48,7 @@ export function serializeConfig(config: ViewConfig): string {
   if (config.soloMode !== DEFAULT_CONFIG.soloMode) {
     params.set("solo_mode", config.soloMode);
   }
+  if (!config.controls) params.set("control", "off");
   return params.toString();
 }
 
