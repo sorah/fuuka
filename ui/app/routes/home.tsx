@@ -30,7 +30,8 @@ export function meta() {
 
 export default function Home() {
   const [config, updateConfig] = useViewConfig();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Seeded from `focus`; the URL only records the selection when a view is captured.
+  const [selectedId, setSelectedId] = useState<string | null>(config.focus);
   const [framed, setFramed] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [rangeMs, setRangeMs] = useState(DEFAULT_RANGE_MS);
@@ -142,7 +143,12 @@ export default function Home() {
         onInitialFit={() => setFramed(true)}
         fixedView={fixedView}
         onCaptureView={({ latitude, longitude, zoom }) =>
-          updateConfig({ center: { latitude, longitude }, zoom, tracking: false })
+          updateConfig({
+            center: { latitude, longitude },
+            zoom,
+            tracking: false,
+            focus: selectedId,
+          })
         }
       />
       {config.controls && (

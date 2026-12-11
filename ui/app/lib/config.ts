@@ -14,6 +14,8 @@ export type ViewConfig = {
   // Opens the map on a fixed view instead of framing users.
   center: MapCenter | null;
   zoom: number | null;
+  // User selected on load, whose details and history track are shown.
+  focus: string | null;
 };
 
 export const DEFAULT_CONFIG: ViewConfig = {
@@ -24,6 +26,7 @@ export const DEFAULT_CONFIG: ViewConfig = {
   controls: true,
   center: null,
   zoom: null,
+  focus: null,
 };
 
 // A fixed center means the map stays put unless follow is asked for explicitly.
@@ -65,6 +68,7 @@ export function parseConfig(search: string): ViewConfig {
     controls: params.get("control") !== "off",
     center,
     zoom: parseZoom(params.get("zoom")),
+    focus: params.get("focus") || null,
   };
 }
 
@@ -84,6 +88,7 @@ export function serializeConfig(config: ViewConfig): string {
     params.set("center", `${config.center.latitude},${config.center.longitude}`);
   }
   if (config.zoom !== null) params.set("zoom", String(config.zoom));
+  if (config.focus !== null) params.set("focus", config.focus);
   return params.toString();
 }
 
