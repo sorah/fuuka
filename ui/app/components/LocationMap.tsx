@@ -57,6 +57,8 @@ type LocationMapProps = {
   onInitialFit?: () => void;
   // Opens on this view and skips the initial framing; follow still reframes.
   fixedView: FixedView | null;
+  // Called with the current screen-center view when the `z` key is pressed.
+  onCaptureView: (view: FixedView) => void;
 };
 
 export type FixedView = { latitude: number; longitude: number; zoom: number };
@@ -166,6 +168,7 @@ export function LocationMap({
   onSelect,
   onInitialFit,
   fixedView,
+  onCaptureView,
 }: LocationMapProps) {
   const [zoom, setZoom] = useState(fixedView?.zoom ?? INITIAL_ZOOM);
   const [mapLoaded, setMapLoaded] = useState(false);
@@ -175,6 +178,29 @@ export function LocationMap({
   const prevMembers = useRef("");
 
   const icon = iconScale(zoom);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "z" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      const map = mapRef.current;
+      if (!map) return;
+      // The camera center is offset by pane padding; use the screen's middle.
+      const container = map.getContainer();
+      const { lat, lng } = map.unproject([
+        container.clientWidth / 2,
+        container.clientHeight / 2,
+      ]);
+      onCaptureView({
+        latitude: Number(lat.toFixed(5)),
+        longitude: Number(lng.toFixed(5)),
+        zoom: Number(map.getZoom().toFixed(2)),
+      });
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onCaptureView]);
 
   const undimmed = useMemo(
     () => users.filter((u) => !u.dimmed).map((u) => u.user),

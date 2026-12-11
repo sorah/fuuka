@@ -141,6 +141,9 @@ export default function Home() {
         detailOpen={selectedUser !== null}
         onInitialFit={() => setFramed(true)}
         fixedView={fixedView}
+        onCaptureView={({ latitude, longitude, zoom }) =>
+          updateConfig({ center: { latitude, longitude }, zoom, tracking: false })
+        }
       />
       {config.controls && (
         <div className="fuuka-panes">
