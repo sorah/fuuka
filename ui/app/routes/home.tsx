@@ -3,7 +3,12 @@ import useSWR from "swr";
 
 import { ControlPane } from "~/components/ControlPane";
 import { DetailPane } from "~/components/DetailPane";
-import { LocationMap, type RenderUser } from "~/components/LocationMap";
+import {
+  type FixedView,
+  INITIAL_ZOOM,
+  LocationMap,
+  type RenderUser,
+} from "~/components/LocationMap";
 import {
   type ConfigResponse,
   type LocationsResponse,
@@ -49,6 +54,15 @@ export default function Home() {
     fetcher,
     // Suspend polling while the tab is hidden; resume (and revalidate) on return.
     { refreshInterval: visible ? 1000 : 0 },
+  );
+
+  const fixedView = useMemo<FixedView | null>(
+    () =>
+      config.center && {
+        ...config.center,
+        zoom: config.zoom ?? INITIAL_ZOOM,
+      },
+    [config.center, config.zoom],
   );
 
   const users = useMemo<UserLocation[]>(
@@ -126,6 +140,7 @@ export default function Home() {
         onSelect={setSelectedId}
         detailOpen={selectedUser !== null}
         onInitialFit={() => setFramed(true)}
+        fixedView={fixedView}
       />
       {config.controls && (
         <div className="fuuka-panes">
@@ -165,11 +180,14 @@ export default function Home() {
           )}
         </div>
       )}
-      {!locationsError && !framed && (!locations || users.length > 0) && (
-        <div className="fuuka-loading" role="status">
-          <span className="fuuka-spinner" aria-hidden="true" /> Loading locations…
-        </div>
-      )}
+      {/* A fixed view never frames, so it waits only for the first data. */}
+      {!locationsError &&
+        (fixedView ? !locations : !framed) &&
+        (!locations || users.length > 0) && (
+          <div className="fuuka-loading" role="status">
+            <span className="fuuka-spinner" aria-hidden="true" /> Loading locations…
+          </div>
+        )}
       {reloadError && (
         <div
           className="fuuka-warning"

@@ -55,7 +55,11 @@ type LocationMapProps = {
   onSelect: (userid: string | null) => void;
   // Fired once, when the map first frames the active users.
   onInitialFit?: () => void;
+  // Opens on this view and skips the initial framing; follow still reframes.
+  fixedView: FixedView | null;
 };
+
+export type FixedView = { latitude: number; longitude: number; zoom: number };
 
 type Padding = { top: number; right: number; bottom: number; left: number };
 
@@ -114,7 +118,7 @@ function paddingForPanes(): Padding {
   return pad;
 }
 
-const INITIAL_ZOOM = 9;
+export const INITIAL_ZOOM = 9;
 
 // Only the icon (arrow/dot) scales with zoom — bigger when zoomed out so it
 // stays visible, smaller when zoomed in. The label+avatar keep their CSS size.
@@ -161,8 +165,9 @@ export function LocationMap({
   onManualInteraction,
   onSelect,
   onInitialFit,
+  fixedView,
 }: LocationMapProps) {
-  const [zoom, setZoom] = useState(INITIAL_ZOOM);
+  const [zoom, setZoom] = useState(fixedView?.zoom ?? INITIAL_ZOOM);
   const [mapLoaded, setMapLoaded] = useState(false);
   const mapRef = useRef<MapRef>(null);
   const wasTracking = useRef(false);
@@ -206,7 +211,7 @@ export function LocationMap({
 
     // Even when not following (e.g. ?track=0), frame all active users once on
     // the first view so the map opens on something useful.
-    const initialFit = !didInitialFit.current;
+    const initialFit = !didInitialFit.current && fixedView === null;
     if (!tracking && !initialFit) {
       wasTracking.current = false;
       return;
@@ -271,7 +276,9 @@ export function LocationMap({
     <Map
       ref={mapRef}
       mapboxAccessToken={token}
-      initialViewState={{ longitude: 139.767, latitude: 35.681, zoom: INITIAL_ZOOM }}
+      initialViewState={
+        fixedView ?? { longitude: 139.767, latitude: 35.681, zoom: INITIAL_ZOOM }
+      }
       onZoom={(e) => setZoom(e.viewState.zoom)}
       mapStyle="mapbox://styles/mapbox/streets-v12"
       style={{ position: "absolute", inset: 0 }}
